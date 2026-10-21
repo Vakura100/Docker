@@ -4,9 +4,11 @@ WORKDIR /Server
 
 EXPOSE 25565
 
-RUN apt-get update && apt-get install -y wget
+RUN apt-get update && apt-get install --no install -recommends -y \
+wget \
+&& rm -rf / var/lib/apt/lists/*
 
-RUN wget https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar -O Server.jar
+RUN wget --progress=dot:giga https://piston-data.mojang.com/v1/objects/823e2250d24b3ddac457a60c92a6a941943fcd6a/server.jar -O Server.jar
 
 WORKDIR /data
 
