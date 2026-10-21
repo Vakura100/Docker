@@ -1,1 +1,24 @@
+name: Buildear Imagen
 
+on: 
+  push:
+    branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    construir:
+      name: Lint y Construccion
+      runs-on: ubuntu-latest  
+
+    steps:
+      - name: Importar Chekout
+        uses: actions/checkout
+
+      - name: Lint de la receta
+        name: hadolint/hadolint-action@v3.4.0
+        with:
+          dockerfile: Dockerfile
+     
+      
