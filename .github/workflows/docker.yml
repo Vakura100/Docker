@@ -12,12 +12,12 @@ jobs:
       name: Lint y Construccion
       runs-on: ubuntu-latest  
 
-    steps:
+      steps:
       - name: Importar Chekout
-        uses: actions/checkout
+        uses: actions/checkout@v4
 
       - name: Lint de la receta
-        name: hadolint/hadolint-action@v3.4.0
+        uses: hadolint/hadolint-action@v3.4.0
         with:
           dockerfile: Dockerfile
      
