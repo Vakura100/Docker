@@ -1,4 +1,4 @@
-name: Buildear Imagen
+name: Main Imagen
 
 on: 
   workflow_dispatch: 
