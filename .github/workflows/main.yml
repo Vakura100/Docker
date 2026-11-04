@@ -1,6 +1,6 @@
-name: Main Imagen
+name: Buildear Image
 
-on: 
+on:
   workflow_dispatch: 
 
 permissions:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   revisar:
     name: Lint y Construccion
-    runs-on: ubuntu-latest  
+    runs-on: ubuntu-latest
 
     steps:
       - name: Importar Checkout
@@ -20,13 +20,14 @@ jobs:
         with:
           dockerfile: Dockerfile
           ignore: DL3008, DL4006
-
+        
   construir:
     needs: revisar
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-22.04 #linux
+
 
     steps:
-      - name: Descargar repositorio
+      - name: Descargar repo
         uses: actions/checkout@v4
 
       - name: Construir imagen
@@ -36,14 +37,12 @@ jobs:
         run: docker save servidor-minecraft:latest -o servidor.tar
 
       - name: Subir imagen
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: imagen-docker
           path: servidor.tar
           compression-level: 0
-         
-        
-   
 
-     
-      
+
+
+          
