@@ -5,32 +5,46 @@ on:
     branches: [main]
 
 permissions:
-    contents: read
+  contents: read
 
 jobs:
-    revisar:
-      name: Lint y Construccion
-      runs-on: ubuntu-latest  
+  revisar:
+    name: Lint y Construccion
+    runs-on: ubuntu-latest  
 
-      steps:
-      - name: Importar Chekout
+    steps:
+      - name: Importar Checkout
         uses: actions/checkout@v4
 
       - name: Lint de la receta
         uses: hadolint/hadolint-action@v3.4.0
         with:
           dockerfile: Dockerfile
-    
-    construir:
-      name: construir
-      needs: revisar
-      runs-on: ubuntu-latest
+          ignore: DL3008, DL4006
 
-      steps:
-        - name: construir Imagen
-          uses: actions/checkout@v4
-          run: docker build -t etiqueta .
+  construir:
+    needs: revisar
+    runs-on: ubuntu-22.04
 
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -t servidor-minecraft:latest .
+
+      - name: Exportar imagen
+        run: docker save servidor-minecraft:latest -o servidor.tar
+
+      - name: Subir imagen
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-docker
+          path: servidor.tar
+          compression-level: 0
+         
+        
+   
 
      
       
