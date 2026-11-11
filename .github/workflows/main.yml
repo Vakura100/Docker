@@ -23,7 +23,7 @@ jobs:
         
   construir:
     needs: revisar
-    runs-on: ubuntu-22.04 #linux
+    runs-on: Linux
 
 
     steps:
