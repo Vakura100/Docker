@@ -1,0 +1,100 @@
+name: main Imagen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Importar Checkout
+        uses: actions/checkout@v4
+
+      - name: Lint de la receta Linux
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          ignore: DL3008,DL4006
+
+  # ---------- CONSTRUIR (matriz: Linux + Windows local) ----------
+  construir:
+    name: Construir en ${{ matrix.plataforma }}
+    needs: revisar
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false        # si falla uno, el otro sigue
+      matrix:
+        include:
+          - plataforma: linux
+            runner: ubuntu-latest           # runner hospedado por GitHub
+            dockerfile: Dockerfile
+            shell: bash
+          - plataforma: windows
+            runner: [self-hosted, Windows]  # runner local (tu PC)
+            dockerfile: Dockerfile.windows
+            shell: powershell
+
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imagen
+        run: docker build -f ${{ matrix.dockerfile }} -t servidor-minecraft:${{ matrix.plataforma }} .
+
+      - name: Exportar imagen
+        run: docker save servidor-minecraft:${{ matrix.plataforma }} -o servidor-${{ matrix.plataforma }}.tar
+
+      - name: Subir imagen
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-${{ matrix.plataforma }}
+          path: servidor-${{ matrix.plataforma }}.tar
+          compression-level: 0
+
+  # ---------- IMPORTAR (misma matriz) ----------
+  importar:
+    name: Importar en ${{ matrix.plataforma }}
+    needs: construir
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plataforma: linux
+            runner: ubuntu-latest
+            shell: bash
+          - plataforma: windows
+            runner: [self-hosted, Windows]
+            shell: powershell
+
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
+    steps:
+      - name: Descargar artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: imagen-${{ matrix.plataforma }}
+
+      - name: Verificar archivo
+        run: ls servidor-${{ matrix.plataforma }}.tar
+
+      - name: Cargar imagen de Docker
+        run: docker load -i servidor-${{ matrix.plataforma }}.tar
+
+      - name: Verificar importacion
+        run: |
+          docker images
+          docker inspect servidor-minecraft:${{ matrix.plataforma }}

@@ -1,11 +1,10 @@
 version: "3.8"
-
 services:
-  minecraft:
+  minecraft-server:
     build:
       context: .
     image: minecraft-server:latest
-    container_name: minecraft_server
+    container_name: minecraft-server
     restart: unless-stopped
     ports:
       - "25565:25565"
